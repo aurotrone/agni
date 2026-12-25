@@ -1,0 +1,27 @@
+"""
+Python 101 Curriculum Planning
+==============================
+
+Demonstrates DeepSeek-backed reasoning for curriculum design.
+"""
+
+from agni.agent import Agent
+from agni.models.deepseek import DeepSeek
+from agni.models.openai import OpenAIResponses
+
+# ---------------------------------------------------------------------------
+# Create Agent
+# ---------------------------------------------------------------------------
+task = "Craft a curriculum for Python 101"
+
+agent = Agent(
+    model=OpenAIResponses(id="gpt-5.6"),
+    reasoning_model=DeepSeek(id="deepseek-reasoner"),
+    markdown=True,
+)
+
+# ---------------------------------------------------------------------------
+# Run Agent
+# ---------------------------------------------------------------------------
+if __name__ == "__main__":
+    agent.print_response(task, stream=True, show_full_reasoning=True)

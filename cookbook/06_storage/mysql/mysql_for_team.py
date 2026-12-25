@@ -1,0 +1,68 @@
+"""Use MySQL as the database for a team.
+
+Run `uv pip install openai ddgs newspaper4k lxml_html_clean agni` to install the dependencies
+"""
+
+from typing import List
+
+from agni.agent import Agent
+from agni.db.mysql import MySQLDb
+from agni.models.openai import OpenAIChat
+from agni.team import Team
+from agni.tools.hackernews import HackerNewsTools
+from agni.tools.websearch import WebSearchTools
+from pydantic import BaseModel
+
+# ---------------------------------------------------------------------------
+# Setup
+# ---------------------------------------------------------------------------
+db_url = "mysql+pymysql://ai:ai@localhost:3306/ai"
+db = MySQLDb(db_url=db_url)
+
+
+# ---------------------------------------------------------------------------
+# Create Team
+# ---------------------------------------------------------------------------
+class Article(BaseModel):
+    title: str
+    summary: str
+    reference_links: List[str]
+
+
+hn_researcher = Agent(
+    name="HackerNews Researcher",
+    model=OpenAIChat("gpt-5.6-luna"),
+    role="Gets top stories from hackernews.",
+    tools=[HackerNewsTools()],
+)
+
+web_searcher = Agent(
+    name="Web Searcher",
+    model=OpenAIChat("gpt-5.6-luna"),
+    role="Searches the web for information on a topic",
+    tools=[WebSearchTools()],
+    add_datetime_to_context=True,
+)
+
+
+hn_team = Team(
+    name="HackerNews Team",
+    model=OpenAIChat("gpt-5.6-luna"),
+    members=[hn_researcher, web_searcher],
+    db=db,
+    instructions=[
+        "First, search hackernews for what the user is asking about.",
+        "Then, ask the web searcher to search for each story to get more information.",
+        "Finally, provide a thoughtful and engaging summary.",
+    ],
+    output_schema=Article,
+    markdown=True,
+    show_members_responses=True,
+    add_member_tools_to_context=False,
+)
+
+# ---------------------------------------------------------------------------
+# Run Team
+# ---------------------------------------------------------------------------
+if __name__ == "__main__":
+    hn_team.print_response("Write an article about the top 2 stories on hackernews")

@@ -1,0 +1,7 @@
+agni[google]
+duckduckgo-search
+chromadb
+httpx
+pydantic
+Pillow
+requests

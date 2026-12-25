@@ -1,0 +1,9 @@
+agni[os]
+google-genai
+fastapi[standard]
+mcp
+openai
+rich
+sqlalchemy
+typer
+notion-client

@@ -1,0 +1,15 @@
+agni
+anthropic
+chromadb
+fastapi[standard]
+google-genai
+mcp
+nest_asyncio
+openai
+openinference-instrumentation-agni
+opentelemetry-api
+opentelemetry-sdk
+pgvector
+pillow
+psycopg[binary]
+sqlalchemy

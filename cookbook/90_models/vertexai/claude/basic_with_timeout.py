@@ -1,0 +1,24 @@
+"""
+Vertexai Basic With Timeout
+===========================
+
+Cookbook example for `vertexai/claude/basic_with_timeout.py`.
+"""
+
+from agni.agent import Agent, RunOutput  # noqa
+from agni.models.vertexai.claude import Claude
+
+# ---------------------------------------------------------------------------
+# Create Agent
+# ---------------------------------------------------------------------------
+
+agent = Agent(model=Claude(id="claude-sonnet-4@20250514", timeout=5), markdown=True)
+
+agent.print_response("Share a 2 sentence horror story")
+
+# ---------------------------------------------------------------------------
+# Run Agent
+# ---------------------------------------------------------------------------
+
+if __name__ == "__main__":
+    pass

@@ -1,0 +1,2 @@
+This is the agni-haiku-bot, defined from a local agent directory and loaded
+into an Antigravity sandbox via AntigravityAgent.from_agent_directory().

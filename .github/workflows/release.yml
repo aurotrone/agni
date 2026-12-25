@@ -1,0 +1,141 @@
+name: Release Agni
+
+# Publishes projects whose pyproject version is not yet on PyPI, in dependency order.
+# - version unchanged on PyPI  -> job succeeds without publishing
+# - build or publish failure   -> job fails with error; dependents do not publish
+# - agni depends on agnictl    -> agnictl publishes first
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release-agnictl:
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check whether this version is already on PyPI
+        id: version
+        run: |
+          python -m pip install --quiet --upgrade pip build
+          VERSION=$(python -c "import tomllib; print(tomllib.load(open('libs/agnictl/pyproject.toml','rb'))['project']['version'])")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+          if curl -fsS "https://pypi.org/pypi/agnictl/$VERSION/json" > /dev/null 2>&1; then
+            echo "agnictl $VERSION already on PyPI; skipping publish."
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build package
+        if: steps.version.outputs.publish == 'true'
+        run: |
+          cd libs/agnictl
+          python -m build
+
+      - name: Publish to PyPI
+        if: steps.version.outputs.publish == 'true'
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: libs/agnictl/dist
+
+  release-agni:
+    needs: [release-agnictl]
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check whether this version is already on PyPI
+        id: version
+        run: |
+          python -m pip install --quiet --upgrade pip build
+          VERSION=$(python -c "import tomllib; print(tomllib.load(open('libs/agni/pyproject.toml','rb'))['project']['version'])")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+          if curl -fsS "https://pypi.org/pypi/agni/$VERSION/json" > /dev/null 2>&1; then
+            echo "agni $VERSION already on PyPI; skipping publish."
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build package
+        if: steps.version.outputs.publish == 'true'
+        run: |
+          cp README.md libs/agni/
+          cd libs/agni
+          python -m build
+
+      - name: Publish to PyPI
+        if: steps.version.outputs.publish == 'true'
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: libs/agni/dist
+
+  release-agni-infra:
+    needs: [release-agni]
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check whether this version is already on PyPI
+        id: version
+        run: |
+          python -m pip install --quiet --upgrade pip build
+          VERSION=$(python -c "import tomllib; print(tomllib.load(open('libs/agni_infra/pyproject.toml','rb'))['project']['version'])")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+          if curl -fsS "https://pypi.org/pypi/agni-infra/$VERSION/json" > /dev/null 2>&1; then
+            echo "agni-infra $VERSION already on PyPI; skipping publish."
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build package
+        if: steps.version.outputs.publish == 'true'
+        run: |
+          cd libs/agni_infra
+          python -m build
+
+      - name: Publish to PyPI
+        if: steps.version.outputs.publish == 'true'
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: libs/agni_infra/dist

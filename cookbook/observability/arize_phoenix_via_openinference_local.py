@@ -1,0 +1,42 @@
+"""
+Arize Phoenix Local Via OpenInference
+=====================================
+
+Demonstrates instrumenting an Agni agent and sending traces to a local Phoenix instance.
+"""
+
+import os
+
+from agni.agent import Agent
+from agni.models.openai import OpenAIChat
+from agni.tools.yfinance import YFinanceTools
+from phoenix.otel import register
+
+# ---------------------------------------------------------------------------
+# Setup
+# ---------------------------------------------------------------------------
+os.environ["PHOENIX_COLLECTOR_ENDPOINT"] = "http://localhost:6006"
+
+# Configure the Phoenix tracer
+tracer_provider = register(
+    project_name="agni-stock-price-agent",  # Default is 'default'
+    auto_instrument=True,  # Automatically use the installed OpenInference instrumentation
+)
+
+
+# ---------------------------------------------------------------------------
+# Create Agent
+# ---------------------------------------------------------------------------
+agent = Agent(
+    name="Stock Price Agent",
+    model=OpenAIChat(id="gpt-5.2"),
+    tools=[YFinanceTools()],
+    instructions="You are a stock price agent. Answer questions in the style of a stock analyst.",
+)
+
+
+# ---------------------------------------------------------------------------
+# Run Example
+# ---------------------------------------------------------------------------
+if __name__ == "__main__":
+    agent.print_response("What is the current price of Tesla?")
